@@ -1,0 +1,28 @@
+# Pliki tymczasowe
+temp/
+*.tmp
+*.bak
+*.orig
+*~
+
+# Pliki systemowe
+.DS_Store
+Thumbs.db
+
+# Pliki wyników (opcjonalnie - można je commitować)
+# results/
+
+# Raporty HTML (opcjonalnie - można je commitować)
+# reports/
+
+# Pliki konfiguracyjne z danymi użytkownika
+config/config.conf
+
+# Logi
+*.log
+
+# Pliki edytorów
+*.swp
+*.swo
+.vscode/
+.idea/

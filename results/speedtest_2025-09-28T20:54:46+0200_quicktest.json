@@ -1,0 +1,34 @@
+{
+  "download": 0.0,
+  "upload": 338683994.88520736,
+  "ping": 34.133,
+  "server": {
+    "url": "http://ookla1.bestgo.pl:8080/speedtest/upload.php",
+    "lat": "51.1167",
+    "lon": "17.0333",
+    "name": "Wroclaw",
+    "country": "Poland",
+    "cc": "PL",
+    "sponsor": "Bestgo.pl Sp. z o.o.",
+    "id": "10530",
+    "host": "ookla1.bestgo.pl:8080",
+    "d": 166.75841056110687,
+    "latency": 1800000.0
+  },
+  "timestamp": "2025-09-28T18:55:20.251368+00:00Z",
+  "bytes_sent": 151519232,
+  "bytes_received": 0,
+  "share": null,
+  "client": {
+    "ip": "194.31.252.174",
+    "lat": "50.0433",
+    "lon": "18.6828",
+    "isp": "Multi-Telekom",
+    "isprating": "3.7",
+    "rating": "0",
+    "ispdlavg": "0",
+    "ispulavg": "0",
+    "loggedin": "0",
+    "country": "PL"
+  }
+}

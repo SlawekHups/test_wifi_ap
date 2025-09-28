@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Raport Testów Sieci Wi-Fi/LAN</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; margin: 0; padding: 20px; background: #f5f5f7; }
+        .container { max-width: 1200px; margin: 0 auto; }
+        .header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 30px; border-radius: 12px; margin-bottom: 30px; text-align: center; }
+        .header h1 { margin: 0; font-size: 2.5em; font-weight: 300; }
+        .header p { margin: 10px 0 0 0; opacity: 0.9; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 20px; margin-bottom: 30px; }
+        .card { background: white; border-radius: 12px; padding: 25px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); }
+        .card h3 { margin: 0 0 20px 0; color: #333; font-size: 1.3em; }
+        .chart-container { position: relative; height: 300px; }
+        .table-container { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #eee; }
+        th { background: #f8f9fa; font-weight: 600; color: #495057; }
+        tr:hover { background: #f8f9fa; }
+        .metric { display: inline-block; background: #e3f2fd; color: #1976d2; padding: 4px 8px; border-radius: 4px; font-size: 0.9em; margin: 2px; }
+        .good { background: #e8f5e8; color: #2e7d32; }
+        .warning { background: #fff3e0; color: #f57c00; }
+        .error { background: #ffebee; color: #d32f2f; }
+        .full-width { grid-column: 1 / -1; margin: 20px 0; }
+        .metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin-top: 20px; }
+        .metric-card { background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%); border-radius: 8px; padding: 20px; text-align: center; border-left: 4px solid #667eea; }
+        .metric-value { font-size: 2em; font-weight: bold; color: #2c3e50; margin-bottom: 5px; }
+        .metric-label { font-size: 0.9em; color: #6c757d; margin-bottom: 3px; }
+        .metric-unit { font-size: 0.8em; color: #adb5bd; font-weight: 500; }
+        .back-button { display: inline-block; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: 500; margin: 20px 0; transition: transform 0.2s; }
+        .back-button:hover { transform: translateY(-2px); box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4); }
+        .footer { text-align: center; margin-top: 40px; color: #666; font-size: 0.9em; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 Raport Testów Sieci</h1>
+            <p>Wi-Fi/LAN Performance Analysis</p>
+        </div>
+        
+        <div class="grid">
+            <div class="card">
+                <h3>📈 Przepustowość TCP</h3>
+                <div class="chart-container">
+                    <canvas id="tcpChart"></canvas>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h3>📡 Siła Sygnału Wi-Fi</h3>
+                <div class="chart-container">
+                    <canvas id="wifiChart"></canvas>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h3>🌐 Test Internetu</h3>
+                <div class="chart-container">
+                    <canvas id="internetChart"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Wyniki Cyfrowe - na górze pod wykresami -->
+        <div class="card full-width">
+            <h3>📈 Wyniki Cyfrowe</h3>
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-value" id="tcpDownloadValue">-</div>
+                    <div class="metric-label">TCP Download</div>
+                    <div class="metric-unit">Prędkość</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value" id="tcpUploadValue">-</div>
+                    <div class="metric-label">TCP Upload</div>
+                    <div class="metric-unit">Prędkość</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value" id="udpValue">-</div>
+                    <div class="metric-label">UDP Throughput</div>
+                    <div class="metric-unit">Prędkość</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value" id="rssiValue">-</div>
+                    <div class="metric-label">Wi-Fi Signal</div>
+                    <div class="metric-unit">dBm</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value" id="channelValue">-</div>
+                    <div class="metric-label">Wi-Fi Channel</div>
+                    <div class="metric-unit">-</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value" id="pingValue">-</div>
+                    <div class="metric-label">Ping</div>
+                    <div class="metric-unit">Opóźnienie</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value" id="udpLossValue">-</div>
+                    <div class="metric-label">UDP Loss</div>
+                    <div class="metric-unit">%</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value" id="gatewayPingValue">-</div>
+                    <div class="metric-label">Ping Bramy</div>
+                    <div class="metric-unit">Opóźnienie</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value" id="udpJitterValue">-</div>
+                    <div class="metric-label">UDP Jitter</div>
+                    <div class="metric-unit">ms</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="grid">
+            <div class="card">
+                <h3>📊 Szczegółowe Dane</h3>
+                <div class="table-container">
+                    <table id="dataTable">
+                        <thead>
+                            <tr>
+                                <th>Czas</th>
+                                <th>Miejsce</th>
+                                <th>SSID</th>
+                                <th>RSSI</th>
+                                <th>Kanał</th>
+                                <th>TCP ↓</th>
+                                <th>TCP ↑</th>
+                                <th>UDP</th>
+                                <th>Download</th>
+                                <th>Upload</th>
+                                <th>Ping</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <a href="../dashboard.html" class="back-button">🏠 Powrót do Dashboard</a>
+            <p>Wygenerowano przez mac_lan_test.sh | <span id="generatedTime"></span></p>
+        </div>
+    </div>
+
+    <script>
+        // Dane z CSV
+        const dataPoints = [
+            {"timestamp":"2025-09-26T14:39:03+0200","label":"QuickTest","ssid":"Air_hUps","rssi":"-55","channel":"11","tcp_mbps":107033.51,"tcpr_mbps":108643.96,"udp_mbps":400.03,"udp_loss":4.4175264463889254,"gateway_ping_ms":19.397,"dl_mbps":0.00,"ul_mbps":48.94,"ping_ms":32.033},
+            {"timestamp":"2025-09-26T14:42:30+0200","label":"QuickTest","ssid":"Air_hUps","rssi":"-56","channel":"11","tcp_mbps":101664.62,"tcpr_mbps":97713.45,"udp_mbps":400.04,"udp_loss":0.13716525146962769,"gateway_ping_ms":5.216,"dl_mbps":0.00,"ul_mbps":43.18,"ping_ms":45.086},
+            {"timestamp":"2025-09-26T14:46:32+0200","label":"QuickTest","ssid":"Air_hUps_apple_5G","rssi":"-58","channel":"36","tcp_mbps":102433.16,"tcpr_mbps":102554.37,"udp_mbps":400.03,"udp_loss":0.17962116263879818,"gateway_ping_ms":11.115,"dl_mbps":0.00,"ul_mbps":345.96,"ping_ms":37.396},
+            {"timestamp":"2025-09-26T14:52:36+0200","label":"QuickTest","ssid":"Air_hUps_apple_5G","rssi":"-58","channel":"36","tcp_mbps":104720.99,"tcpr_mbps":101470.38,"udp_mbps":400.03,"udp_loss":1.6525146962769433,"gateway_ping_ms":22.530,"dl_mbps":0.00,"ul_mbps":347.57,"ping_ms":35.542},
+            {"timestamp":"2025-09-28T20:54:46+0200","label":"QuickTest","ssid":"Air_hUps_apple_5G","rssi":"-58","channel":"36","tcp_mbps":104425.50,"tcpr_mbps":103895.96,"udp_mbps":400.02,"udp_loss":0.18942486691270127,"gateway_ping_ms":5.137,"dl_mbps":0.00,"ul_mbps":338.68,"ping_ms":34.133},
+            {"timestamp":"2025-09-28T20:58:51+0200","label":"QuickTest","ssid":"Air_hUps_apple_5G","rssi":"-59","channel":"36","tcp_mbps":101988.26,"tcpr_mbps":72794.20,"udp_mbps":400.01,"udp_loss":1.243797336119091,"gateway_ping_ms":5.019,"dl_mbps":0.00,"ul_mbps":341.59,"ping_ms":38.435},
+            {"timestamp":"2025-09-28T21:04:55+0200","label":"QuickTest","ssid":"Air_hUps_apple_5G","rssi":"-60","channel":"36","tcp_mbps":101477.17,"tcpr_mbps":98762.49,"udp_mbps":400.01,"udp_loss":3.5488083578191314,"gateway_ping_ms":3.988,"dl_mbps":0.00,"ul_mbps":281.85,"ping_ms":37.409},
+            {"timestamp":"2025-09-28T21:06:07+0200","label":"TestNaprawki","ssid":"Air_hUps_apple_5G","rssi":"-58","channel":"36","tcp_mbps":96062.34,"tcpr_mbps":91745.62,"udp_mbps":400.02,"udp_loss":3.12418386001567,"gateway_ping_ms":5.428,"dl_mbps":0.00,"ul_mbps":0.00,"ping_ms":0},
+            {"timestamp":"2025-09-28T21:10:07+0200","label":"QuickTest","ssid":"Air_hUps_apple_5G","rssi":"-60","channel":"36","tcp_mbps":64683.11,"tcpr_mbps":93052.94,"udp_mbps":400.03,"udp_loss":8.40190700104493,"gateway_ping_ms":5.496,"dl_mbps":0.00,"ul_mbps":305.98,"ping_ms":34.517},
+        ];
+        
+        // Formatowanie danych
+        const labels = dataPoints.map(d => d.label || 'Test');
+        const timestamps = dataPoints.map(d => d.timestamp);
+        
+        // TCP Chart
+        const tcpCtx = document.getElementById('tcpChart').getContext('2d');
+        new Chart(tcpCtx, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'TCP Download (Mbps)',
+                    data: dataPoints.map(d => d.tcp_mbps || 0),
+                    borderColor: '#4CAF50',
+                    backgroundColor: 'rgba(76, 175, 80, 0.1)',
+                    tension: 0.4
+                }, {
+                    label: 'TCP Upload (Mbps)',
+                    data: dataPoints.map(d => d.tcpr_mbps || 0),
+                    borderColor: '#2196F3',
+                    backgroundColor: 'rgba(33, 150, 243, 0.1)',
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: 'Mbps'
+                        }
+                    }
+                }
+            }
+        });
+        
+        // Wi-Fi Chart
+        const wifiCtx = document.getElementById('wifiChart').getContext('2d');
+        new Chart(wifiCtx, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'RSSI (dBm)',
+                    data: dataPoints.map(d => parseInt(d.rssi) || 0),
+                    backgroundColor: dataPoints.map(d => {
+                        const rssi = parseInt(d.rssi) || 0;
+                        if (rssi > -50) return 'rgba(76, 175, 80, 0.8)';
+                        if (rssi > -70) return 'rgba(255, 193, 7, 0.8)';
+                        return 'rgba(244, 67, 54, 0.8)';
+                    }),
+                    borderColor: dataPoints.map(d => {
+                        const rssi = parseInt(d.rssi) || 0;
+                        if (rssi > -50) return '#4CAF50';
+                        if (rssi > -70) return '#FFC107';
+                        return '#F44336';
+                    }),
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: false,
+                        max: -20,
+                        min: -100,
+                        title: {
+                            display: true,
+                            text: 'dBm'
+                        }
+                    }
+                }
+            }
+        });
+        
+        // Internet Chart
+        const internetCtx = document.getElementById('internetChart').getContext('2d');
+        new Chart(internetCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Download', 'Upload'],
+                datasets: [{
+                    data: [
+                        dataPoints.reduce((sum, d) => sum + (parseFloat(d.dl_mbps) || 0), 0) / dataPoints.length,
+                        dataPoints.reduce((sum, d) => sum + (parseFloat(d.ul_mbps) || 0), 0) / dataPoints.length
+                    ],
+                    backgroundColor: ['#4CAF50', '#2196F3'],
+                    borderWidth: 2,
+                    borderColor: '#fff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+        });
+        
+        // Tabela danych
+        const tableBody = document.getElementById('tableBody');
+        dataPoints.forEach(point => {
+            const row = tableBody.insertRow();
+            row.innerHTML = `
+                <td>${point.timestamp}</td>
+                <td>${point.label}</td>
+                <td>${point.ssid}</td>
+                <td><span class="metric ${getRSSIClass(point.rssi)}">${point.rssi} dBm</span></td>
+                <td>${point.channel}</td>
+                <td>${formatSpeed(parseFloat(point.tcp_mbps || 0))}</td>
+                <td>${formatSpeed(parseFloat(point.tcpr_mbps || 0))}</td>
+                <td>${formatSpeed(parseFloat(point.udp_mbps || 0))}</td>
+                <td>${formatSpeed(parseFloat(point.dl_mbps || 0))}</td>
+                <td>${formatSpeed(parseFloat(point.ul_mbps || 0))}</td>
+                <td>${point.ping_ms ? formatPing(parseFloat(point.ping_ms)) : 'N/A'}</td>
+            `;
+        });
+        
+        function getRSSIClass(rssi) {
+            const rssiValue = parseInt(rssi) || 0;
+            if (rssiValue > -50) return 'good';
+            if (rssiValue > -70) return 'warning';
+            return 'error';
+        }
+        
+        // Funkcje formatowania (jak w dashboard)
+        function formatSpeed(mbps) {
+            if (mbps >= 1000) {
+                return (mbps / 1000).toFixed(1) + ' GB/s';
+            } else if (mbps >= 1) {
+                return mbps.toFixed(1) + ' MB/s';
+            } else {
+                return (mbps * 1000).toFixed(0) + ' KB/s';
+            }
+        }
+
+        function formatPing(ms) {
+            if (ms <= 0 || isNaN(ms)) {
+                return 'N/A';
+            } else if (ms < 1) {
+                return '< 1 ms';
+            } else if (ms < 10) {
+                return ms.toFixed(1) + ' ms';
+            } else if (ms < 100) {
+                return ms.toFixed(0) + ' ms';
+            } else if (ms < 1000) {
+                return ms.toFixed(0) + ' ms';
+            } else if (ms < 60000) {
+                return (ms / 1000).toFixed(1) + ' s';
+            } else {
+                return (ms / 60000).toFixed(1) + ' min';
+            }
+        }
+        
+        // Wypełnij wyniki cyfrowe (najnowszy test)
+        if (dataPoints.length > 0) {
+            const latest = dataPoints[dataPoints.length - 1];
+            
+            // TCP Download
+            const tcpDownload = latest.tcp_mbps || 0;
+            document.getElementById('tcpDownloadValue').textContent = formatSpeed(tcpDownload);
+            document.getElementById('tcpDownloadValue').parentElement.style.borderLeftColor = tcpDownload > 100 ? '#4CAF50' : tcpDownload > 50 ? '#FFC107' : '#F44336';
+            
+            // TCP Upload
+            const tcpUpload = latest.tcpr_mbps || 0;
+            document.getElementById('tcpUploadValue').textContent = formatSpeed(tcpUpload);
+            document.getElementById('tcpUploadValue').parentElement.style.borderLeftColor = tcpUpload > 100 ? '#4CAF50' : tcpUpload > 50 ? '#FFC107' : '#F44336';
+            
+            // UDP Throughput
+            const udpValue = latest.udp_mbps || 0;
+            document.getElementById('udpValue').textContent = formatSpeed(udpValue);
+            document.getElementById('udpValue').parentElement.style.borderLeftColor = udpValue > 50 ? '#4CAF50' : udpValue > 25 ? '#FFC107' : '#F44336';
+            
+            // Wi-Fi Signal
+            const rssiValue = parseInt(latest.rssi) || 0;
+            document.getElementById('rssiValue').textContent = rssiValue;
+            document.getElementById('rssiValue').parentElement.style.borderLeftColor = rssiValue > -50 ? '#4CAF50' : rssiValue > -70 ? '#FFC107' : '#F44336';
+            
+            // Wi-Fi Channel
+            const channelValue = latest.channel || '-';
+            document.getElementById('channelValue').textContent = channelValue;
+            
+            // Ping
+            const pingValue = latest.ping_ms || 0;
+            document.getElementById('pingValue').textContent = formatPing(pingValue);
+            document.getElementById('pingValue').parentElement.style.borderLeftColor = pingValue < 20 ? '#4CAF50' : pingValue < 50 ? '#FFC107' : '#F44336';
+            
+            // UDP Loss
+            const udpLoss = latest.udp_loss || 0;
+            document.getElementById('udpLossValue').textContent = udpLoss.toFixed(2);
+            document.getElementById('udpLossValue').parentElement.style.borderLeftColor = udpLoss < 1 ? '#4CAF50' : udpLoss < 5 ? '#FFC107' : '#F44336';
+            
+            // Gateway Ping
+            const gatewayPing = latest.gateway_ping_ms || 0;
+            document.getElementById('gatewayPingValue').textContent = formatPing(gatewayPing);
+            document.getElementById('gatewayPingValue').parentElement.style.borderLeftColor = gatewayPing < 10 ? '#4CAF50' : gatewayPing < 25 ? '#FFC107' : '#F44336';
+            
+            // UDP Jitter
+            const udpJitter = latest.udp_jitter || 0;
+            document.getElementById('udpJitterValue').textContent = udpJitter.toFixed(1);
+            document.getElementById('udpJitterValue').parentElement.style.borderLeftColor = udpJitter < 5 ? '#4CAF50' : udpJitter < 15 ? '#FFC107' : '#F44336';
+        }
+        
+        // Czas generowania
+        document.getElementById('generatedTime').textContent = new Date().toLocaleString('pl-PL');
+    </script>
+</body>
+</html>

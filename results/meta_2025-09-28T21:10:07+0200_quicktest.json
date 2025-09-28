@@ -1,0 +1,9 @@
+{
+  "timestamp": "2025-09-28T21:10:07+0200",
+  "ssid": "Air_hUps_apple_5G",
+  "rssi": "-60",
+  "noise": "-90",
+  "channel": "36",
+  "gateway": "192.168.88.1",
+  "label": "QuickTest"
+}

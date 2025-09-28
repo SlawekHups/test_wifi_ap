@@ -1,0 +1,34 @@
+{
+  "download": 0.0,
+  "upload": 305975078.94386864,
+  "ping": 34.517,
+  "server": {
+    "url": "http://kat-o1.speedtest.orange.pl:8080/speedtest/upload.php",
+    "lat": "50.2667",
+    "lon": "19.0167",
+    "name": "Katowice",
+    "country": "Poland",
+    "cc": "PL",
+    "sponsor": "Orange Polska S.A.",
+    "id": "7203",
+    "host": "kat-o1.speedtest.orange.pl:8080",
+    "d": 34.394111428446955,
+    "latency": 1800000.0
+  },
+  "timestamp": "2025-09-28T19:10:43.342113+00:00Z",
+  "bytes_sent": 151519232,
+  "bytes_received": 0,
+  "share": null,
+  "client": {
+    "ip": "194.31.252.174",
+    "lat": "50.0433",
+    "lon": "18.6828",
+    "isp": "Multi-Telekom",
+    "isprating": "3.7",
+    "rating": "0",
+    "ispdlavg": "0",
+    "ispulavg": "0",
+    "loggedin": "0",
+    "country": "PL"
+  }
+}

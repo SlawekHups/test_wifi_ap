@@ -1,0 +1,1373 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🚀 Network Test Dashboard - macOS Wi-Fi/LAN Performance</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .header h1 {
+            font-size: 3em;
+            font-weight: 300;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header p {
+            font-size: 1.2em;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .controls {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .control-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .control-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .control-card h3 {
+            font-size: 1.3em;
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            text-decoration: none;
+            border-radius: 25px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #FF9800, #F57C00);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #F44336, #D32F2F);
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .result-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .result-card h3 {
+            font-size: 1.3em;
+            margin-bottom: 20px;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin-bottom: 20px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-item {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .reports-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .config-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 8px;
+            margin-top: 15px;
+            padding: 15px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 10px;
+            border: 1px solid #dee2e6;
+        }
+        
+        .config-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 15px;
+            background: white;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            transition: transform 0.2s ease;
+        }
+        
+        .config-item:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+        
+        .config-label {
+            font-weight: 500;
+            color: #495057;
+        }
+        
+        .config-value {
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        .config-bool {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.85em;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        
+        .config-bool.enabled {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .config-bool.disabled {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .report-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            transition: background 0.3s ease;
+        }
+
+        .report-item:hover {
+            background: #f8f9fa;
+        }
+
+        .report-info {
+            flex: 1;
+        }
+
+        .report-title {
+            font-weight: 500;
+            color: #333;
+        }
+
+        .report-date {
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .report-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        .status-online {
+            background: #4CAF50;
+        }
+
+        .status-offline {
+            background: #F44336;
+        }
+
+        .footer {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.8);
+            margin-top: 40px;
+            padding: 20px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        /* Professional Loader Styles */
+        .loader-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+            z-index: 9999;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+
+        .loader-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 400px;
+            width: 90%;
+        }
+
+        .loader-spinner {
+            width: 60px;
+            height: 60px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        .loader-text {
+            font-size: 18px;
+            font-weight: 500;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .loader-subtext {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .loader-progress {
+            width: 100%;
+            height: 8px;
+            background: #f0f0f0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 15px;
+        }
+
+        .loader-progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            width: 0%;
+            transition: width 0.3s ease;
+            border-radius: 4px;
+        }
+
+        .loader-steps {
+            text-align: left;
+            font-size: 12px;
+            color: #666;
+        }
+
+        .loader-step {
+            padding: 5px 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .loader-step-icon {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #e0e0e0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            color: white;
+            transition: all 0.3s ease;
+        }
+
+        .loader-step-icon.active {
+            background: #667eea;
+            animation: pulse 1s infinite;
+        }
+
+        .loader-step-icon.completed {
+            background: #4CAF50;
+        }
+
+        .loader-cancel {
+            background: #f44336;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .loader-cancel:hover {
+            background: #d32f2f;
+            transform: translateY(-2px);
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+        }
+
+        .error {
+            background: #ffebee;
+            color: #c62828;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .controls {
+                grid-template-columns: 1fr;
+            }
+            
+            .results-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 Network Test Dashboard</h1>
+            <p>macOS Wi-Fi/LAN Performance Monitoring</p>
+            <div class="status-indicator status-online"></div>
+            <span>System Online</span>
+        </div>
+
+        <div class="result-card">
+            <h3>📋 Aktualna Konfiguracja 
+                <button class="btn btn-small" onclick="loadCurrentConfig()" style="float: right; margin-top: -5px;">🔄 Odśwież</button>
+                <button class="btn btn-small" onclick="testConfig()" style="float: right; margin-top: -5px; margin-right: 5px;">🧪 Test</button>
+            </h3>
+            <div id="currentConfig" class="config-container">
+                <div class="loading">Ładowanie konfiguracji...</div>
+            </div>
+        </div>
+        
+        <div class="controls">
+            <div class="control-card">
+                <h3>🔍 Automatyczna Konfiguracja</h3>
+                <p>Wykryj automatycznie wszystkie parametry sieci</p>
+                <button class="btn" onclick="runAutoConfig()">Uruchom Auto-Config</button>
+            </div>
+
+            <div class="control-card">
+                <h3>⚡ Szybki Test</h3>
+                <p>Test lokalny z automatycznym raportem</p>
+                <button class="btn btn-secondary" onclick="runQuickTest()">Szybki Test</button>
+            </div>
+
+            <div class="control-card">
+                <h3>🎮 Launcher Menu</h3>
+                <p>Pełne menu z wszystkimi opcjami</p>
+                <button class="btn btn-warning" onclick="runLauncher()">Otwórz Launcher</button>
+            </div>
+
+            <div class="control-card">
+                <h3>🗑️ Wyczyść Pliki</h3>
+                <p>Usuń stare pliki testowe</p>
+                <button class="btn btn-danger" onclick="cleanupFiles()">Wyczyść</button>
+            </div>
+        </div>
+
+        <div class="results-grid">
+            <div class="result-card">
+                <h3>📊 Statystyki Testów</h3>
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <div class="stat-value" id="totalTests">0</div>
+                        <div class="stat-label">Wszystkie Testy</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="avgDownload">0</div>
+                        <div class="stat-label">Śr. Download</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="avgUpload">0</div>
+                        <div class="stat-label">Śr. Upload</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="avgPing">0</div>
+                        <div class="stat-label">Śr. Ping</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="avgGatewayPing">0</div>
+                        <div class="stat-label">Śr. Ping Bramy</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="result-card">
+                <h3>📈 Trend Wydajności</h3>
+                <div class="chart-container">
+                    <canvas id="performanceChart"></canvas>
+                </div>
+            </div>
+
+            <div class="result-card">
+                <h3>📡 Siła Sygnału Wi-Fi</h3>
+                <div class="chart-container">
+                    <canvas id="wifiChart"></canvas>
+                </div>
+            </div>
+
+            <div class="result-card">
+                <h3>📋 Ostatnie Raporty 
+                    <button class="btn btn-small" onclick="loadReports()" style="float: right; margin-top: -5px;">🔄 Odśwież</button>
+                </h3>
+                <div class="reports-list" id="reportsList">
+                    <div class="loading">Ładowanie raportów...</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>Network Test Dashboard v1.0 | Wygenerowano: <span id="generatedTime"></span></p>
+        </div>
+    </div>
+
+    <!-- Professional Loader Overlay -->
+    <div id="loaderOverlay" class="loader-overlay">
+        <div class="loader-container">
+            <div class="loader-spinner"></div>
+            <div class="loader-text" id="loaderText">Uruchamianie testu sieci...</div>
+            <div class="loader-subtext" id="loaderSubtext">Przygotowywanie środowiska testowego</div>
+            
+            <div class="loader-progress">
+                <div class="loader-progress-bar" id="progressBar"></div>
+            </div>
+            
+            <div class="loader-steps">
+                <div class="loader-step" id="step1">
+                    <div class="loader-step-icon">1</div>
+                    <span>Sprawdzanie serwera iperf3</span>
+                </div>
+                <div class="loader-step" id="step2">
+                    <div class="loader-step-icon">2</div>
+                    <span>Test TCP Download</span>
+                </div>
+                <div class="loader-step" id="step3">
+                    <div class="loader-step-icon">3</div>
+                    <span>Test TCP Upload</span>
+                </div>
+                <div class="loader-step" id="step4">
+                    <div class="loader-step-icon">4</div>
+                    <span>Test UDP</span>
+                </div>
+                <div class="loader-step" id="step5">
+                    <div class="loader-step-icon">5</div>
+                    <span>Test Speedtest</span>
+                </div>
+                <div class="loader-step" id="step6">
+                    <div class="loader-step-icon">6</div>
+                    <span>Generowanie raportu</span>
+                </div>
+            </div>
+            
+            <button class="loader-cancel" onclick="cancelTest()">Anuluj test</button>
+        </div>
+    </div>
+
+    <script>
+        // Inicjalizacja
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🚀 Dashboard initialized'); // Debug
+            document.getElementById('generatedTime').textContent = new Date().toLocaleString('pl-PL');
+            
+            // Dodaj status ładowania
+            const statusDiv = document.createElement('div');
+            statusDiv.id = 'loadingStatus';
+            statusDiv.style.cssText = 'position: fixed; top: 10px; right: 10px; background: #007bff; color: white; padding: 10px; border-radius: 5px; z-index: 9999; font-size: 14px;';
+            statusDiv.textContent = '🔄 Ładowanie danych...';
+            document.body.appendChild(statusDiv);
+            
+            // Test wszystkich funkcji
+            console.log('🔍 Testing loadTestData...');
+            loadTestData().then(() => {
+                console.log('✅ loadTestData completed');
+                statusDiv.textContent = '✅ Dane CSV załadowane';
+                statusDiv.style.background = '#28a745';
+            }).catch(e => {
+                console.error('❌ loadTestData error:', e);
+                statusDiv.textContent = '❌ Błąd CSV: ' + e.message;
+                statusDiv.style.background = '#dc3545';
+            });
+            
+            console.log('🔍 Testing loadReports...');
+            loadReports().catch(e => console.error('❌ loadReports error:', e));
+            
+            console.log('🔍 Testing loadCurrentConfig...');
+            loadCurrentConfig().catch(e => console.error('❌ loadCurrentConfig error:', e));
+        });
+        
+
+        // Ładowanie danych testów z CSV
+        async function loadTestData() {
+            console.log('Loading test data...'); // Debug
+            
+            try {
+                console.log('Fetching CSV from ./results/summary.csv...');
+                const response = await fetch('./results/summary.csv');
+                console.log('CSV response status:', response.status); // Debug
+                
+                if (!response.ok) {
+                    throw new Error('Nie można załadować danych (status: ' + response.status + ')');
+                }
+                
+                const csvText = await response.text();
+                console.log('CSV loaded, length:', csvText.length); // Debug
+                console.log('CSV preview:', csvText.substring(0, 200)); // Debug
+                
+                const lines = csvText.split('\n').filter(line => line.trim());
+                console.log('CSV lines count:', lines.length); // Debug
+                
+                if (lines.length <= 1) {
+                    console.log('No data found, setting totalTests to 0');
+                    document.getElementById('totalTests').textContent = '0';
+                    return;
+                }
+
+                const data = lines.slice(1).map(line => {
+                    const parts = line.split(';');
+                    return {
+                        timestamp: parts[0]?.replace(/"/g, ''),
+                        label: parts[1]?.replace(/"/g, ''),
+                        tcp_mbps: parseFloat(parts[8]) || 0,
+                        tcpr_mbps: parseFloat(parts[9]) || 0,
+                        udp_mbps: parseFloat(parts[10]) || 0,
+                        gateway_ping_ms: parseFloat(parts[13]) || 0,
+                        dl_mbps: parseFloat(parts[14]) || 0,
+                        ul_mbps: parseFloat(parts[15]) || 0,
+                        ping_ms: parseFloat(parts[16]) || 0,
+                        rssi: parseInt(parts[4]?.replace(/"/g, '')) || 0
+                    };
+                });
+
+                console.log('Parsed data:', data.length, 'records'); // Debug
+                console.log('First record:', data[0]); // Debug
+
+                console.log('Updating stats...');
+                updateStats(data);
+                console.log('Creating charts...');
+                createCharts(data);
+                
+            } catch (error) {
+                console.error('Błąd ładowania danych:', error);
+                document.getElementById('totalTests').textContent = 'Błąd: ' + error.message;
+            }
+        }
+
+        // Funkcje formatowania
+        function formatSpeed(mbps) {
+            if (mbps >= 1000) {
+                return (mbps / 1000).toFixed(1) + ' GB/s';
+            } else if (mbps >= 1) {
+                return mbps.toFixed(1) + ' MB/s';
+            } else {
+                return (mbps * 1000).toFixed(0) + ' KB/s';
+            }
+        }
+
+        function formatPing(ms) {
+            if (ms <= 0 || isNaN(ms)) {
+                return 'N/A';
+            } else if (ms < 1) {
+                return '< 1 ms';
+            } else if (ms < 10) {
+                return ms.toFixed(1) + ' ms';
+            } else if (ms < 100) {
+                return ms.toFixed(0) + ' ms';
+            } else if (ms < 1000) {
+                return ms.toFixed(0) + ' ms';
+            } else if (ms < 60000) {
+                return (ms / 1000).toFixed(1) + ' s';
+            } else {
+                return (ms / 60000).toFixed(1) + ' min';
+            }
+        }
+
+        // Aktualizacja statystyk
+        function updateStats(data) {
+            const totalTests = data.length;
+            const avgDownload = data.reduce((sum, d) => sum + d.dl_mbps, 0) / totalTests;
+            const avgUpload = data.reduce((sum, d) => sum + d.ul_mbps, 0) / totalTests;
+            
+            // Dla ping - pomijaj wartości 0 (błędne)
+            const validPings = data.filter(d => d.ping_ms > 0);
+            const avgPing = validPings.length > 0 ? 
+                validPings.reduce((sum, d) => sum + d.ping_ms, 0) / validPings.length : 0;
+
+            // Dla ping do bramy - pomijaj wartości 0 (błędne)
+            const validGatewayPings = data.filter(d => d.gateway_ping_ms > 0);
+            const avgGatewayPing = validGatewayPings.length > 0 ? 
+                validGatewayPings.reduce((sum, d) => sum + d.gateway_ping_ms, 0) / validGatewayPings.length : 0;
+
+            document.getElementById('totalTests').textContent = totalTests;
+            document.getElementById('avgDownload').textContent = formatSpeed(avgDownload);
+            document.getElementById('avgUpload').textContent = formatSpeed(avgUpload);
+            document.getElementById('avgPing').textContent = formatPing(avgPing);
+            document.getElementById('avgGatewayPing').textContent = formatPing(avgGatewayPing);
+        }
+
+        // Globalne zmienne dla wykresów
+        let performanceChart = null;
+        let wifiChart = null;
+
+        // Funkcja niszczenia wykresów
+        function destroyCharts() {
+            if (performanceChart) {
+                performanceChart.destroy();
+                performanceChart = null;
+            }
+            if (wifiChart) {
+                wifiChart.destroy();
+                wifiChart = null;
+            }
+        }
+
+        // Tworzenie wykresów
+        function createCharts(data) {
+            if (data.length === 0) return;
+
+            // Zniszcz istniejące wykresy
+            destroyCharts();
+
+            // Wykres wydajności
+            const perfCtx = document.getElementById('performanceChart').getContext('2d');
+            performanceChart = new Chart(perfCtx, {
+                type: 'line',
+                data: {
+                    labels: data.map(d => d.label || 'Test'),
+                    datasets: [{
+                        label: 'Download',
+                        data: data.map(d => d.dl_mbps),
+                        borderColor: '#4CAF50',
+                        backgroundColor: 'rgba(76, 175, 80, 0.1)',
+                        tension: 0.4
+                    }, {
+                        label: 'Upload',
+                        data: data.map(d => d.ul_mbps),
+                        borderColor: '#2196F3',
+                        backgroundColor: 'rgba(33, 150, 243, 0.1)',
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Prędkość (MB/s)'
+                            },
+                            ticks: {
+                                callback: function(value) {
+                                    return formatSpeed(value);
+                                }
+                            }
+                        }
+                    },
+                    plugins: {
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const label = context.dataset.label || '';
+                                    const value = context.parsed.y;
+                                    return label + ': ' + formatSpeed(value);
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Wykres Wi-Fi
+            const wifiCtx = document.getElementById('wifiChart').getContext('2d');
+            wifiChart = new Chart(wifiCtx, {
+                type: 'bar',
+                data: {
+                    labels: data.map(d => d.label || 'Test'),
+                    datasets: [{
+                        label: 'RSSI (dBm)',
+                        data: data.map(d => d.rssi),
+                        backgroundColor: data.map(d => {
+                            if (d.rssi > -50) return 'rgba(76, 175, 80, 0.8)';
+                            if (d.rssi > -70) return 'rgba(255, 193, 7, 0.8)';
+                            return 'rgba(244, 67, 54, 0.8)';
+                        }),
+                        borderColor: data.map(d => {
+                            if (d.rssi > -50) return '#4CAF50';
+                            if (d.rssi > -70) return '#FFC107';
+                            return '#F44336';
+                        }),
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            max: -20,
+                            min: -100,
+                            title: {
+                                display: true,
+                                text: 'dBm'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Ładowanie listy raportów
+        async function loadReports() {
+            console.log('Loading reports...');
+            try {
+                const response = await fetch('./reports/');
+                if (!response.ok) {
+                    throw new Error('Nie można załadować listy raportów');
+                }
+                
+                const files = await response.json();
+                const reports = [];
+                
+                files.forEach(file => {
+                    const filename = file.name;
+                    
+                    // Pomijaj pliki inne niż raporty HTML
+                    if (!filename.startsWith('report_') || !filename.endsWith('.html')) {
+                        return;
+                    }
+                    // Wyciągnij etykietę z nazwy pliku
+                    const match = filename.match(/report_\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+\d{4}_(.+)\.html$/);
+                    if (match) {
+                        const label = match[1].replace(/_/g, ' ');
+                        const date = filename.match(/report_(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+\d{4})_/);
+                        const dateStr = date ? date[1].replace('T', ' ').replace('+0200', '') : 'Unknown';
+                        
+                        // Formatuj rozmiar pliku
+                        const sizeKB = Math.round(file.size / 1024);
+                        const sizeStr = sizeKB > 1024 ? `${(sizeKB / 1024).toFixed(1)}MB` : `${sizeKB}KB`;
+                        
+                        const reportObj = {
+                            filename: filename,
+                            label: label,
+                            date: dateStr,
+                            size: sizeStr,
+                            modified: file.modified
+                        };
+                        reports.push(reportObj);
+                    }
+                });
+
+                // Sortuj według daty modyfikacji (najnowsze pierwsze)
+                reports.sort((a, b) => b.modified - a.modified);
+
+                const reportsList = document.getElementById('reportsList');
+                reportsList.innerHTML = '';
+
+                if (reports.length === 0) {
+                    reportsList.innerHTML = '<div class="error">Brak dostępnych raportów<br><small>Sprawdź czy katalog reports/ zawiera pliki report_*.html</small></div>';
+                    return;
+                }
+
+                reports.forEach((report) => {
+                    const reportItem = document.createElement('div');
+                    reportItem.className = 'report-item';
+                    reportItem.innerHTML = `
+                        <div class="report-info">
+                            <div class="report-title">${report.label}</div>
+                            <div class="report-date">${report.date} (${report.size})</div>
+                        </div>
+                        <div class="report-actions">
+                            <button class="btn btn-small" onclick="openReport('${report.filename}')">Otwórz</button>
+                            <button class="btn btn-small btn-secondary" onclick="downloadReport('${report.filename}')">Pobierz</button>
+                        </div>
+                    `;
+                    reportsList.appendChild(reportItem);
+                });
+                
+            } catch (error) {
+                console.error('Error loading reports:', error);
+                document.getElementById('reportsList').innerHTML = '<div class="error">Błąd ładowania raportów</div>';
+            }
+        }
+
+        // Globalne zmienne dla loadera
+        let currentTest = null;
+        let testSteps = [];
+        let currentStep = 0;
+        let testProgress = 0;
+
+        // Funkcja ładowania aktualnej konfiguracji
+        async function loadCurrentConfig() {
+            console.log('Loading configuration...');
+            
+            try {
+                const configElement = document.getElementById('currentConfig');
+                if (!configElement) {
+                    console.error('Element currentConfig not found');
+                    return;
+                }
+                
+                configElement.innerHTML = '<div class="loading">Ładowanie konfiguracji...</div>';
+                
+                const response = await fetch('./config/config.conf');
+                
+                if (response.ok) {
+                    const configText = await response.text();
+                    const config = parseConfigFile(configText);
+                    displayCurrentConfig(config);
+                } else {
+                    configElement.innerHTML = '<div class="error">Brak pliku konfiguracji (status: ' + response.status + ')</div>';
+                }
+            } catch (error) {
+                console.error('Błąd ładowania konfiguracji:', error);
+                const configElement = document.getElementById('currentConfig');
+                if (configElement) {
+                    configElement.innerHTML = '<div class="error">Błąd ładowania konfiguracji: ' + error.message + '</div>';
+                }
+            }
+        }
+
+        // Funkcja parsowania pliku konfiguracyjnego
+        function parseConfigFile(configText) {
+            const config = {};
+            const lines = configText.split('\n');
+            
+            lines.forEach(line => {
+                line = line.trim();
+                
+                if (line.includes('=') && !line.startsWith('#')) {
+                    const equalIndex = line.indexOf('=');
+                    const key = line.substring(0, equalIndex).trim();
+                    const value = line.substring(equalIndex + 1).trim();
+                    config[key] = value;
+                } else if (line.startsWith('# SSID:')) {
+                    // Wyciągnij SSID z komentarza
+                    const ssidMatch = line.match(/# SSID: (.+)/);
+                    if (ssidMatch) {
+                        config.SSID = ssidMatch[1].trim();
+                    }
+                }
+            });
+            
+            return config;
+        }
+
+        // Funkcja wyświetlania aktualnej konfiguracji
+        function displayCurrentConfig(config) {
+            // Wyciągnij SSID z etykiety jeśli nie ma bezpośrednio
+            let ssid = config.SSID;
+            if (!ssid && config.DEFAULT_LABEL) {
+                const parts = config.DEFAULT_LABEL.split('_');
+                if (parts.length > 1) {
+                    ssid = parts.slice(1).join('_').replace(/_/g, ' ');
+                }
+            }
+            
+            const configHtml = `
+                <div class="config-item">
+                    <span class="config-label">🌐 SSID:</span>
+                    <span class="config-value">${ssid || 'Unknown'}</span>
+                </div>
+                <div class="config-item">
+                    <span class="config-label">📡 Interfejs:</span>
+                    <span class="config-value">${config.NETWORK_INTERFACE || 'en0'}</span>
+                </div>
+                <div class="config-item">
+                    <span class="config-label">🏠 Router:</span>
+                    <span class="config-value">${config.ROUTER_IP || '192.168.88.1'}</span>
+                </div>
+                <div class="config-item">
+                    <span class="config-label">📶 Access Point:</span>
+                    <span class="config-value">${config.AP_IP || '192.168.88.1'}</span>
+                </div>
+                <div class="config-item">
+                    <span class="config-label">⚡ Serwer iperf3:</span>
+                    <span class="config-value">${config.IPERF_SERVER || '127.0.0.1'}</span>
+                </div>
+                <div class="config-item">
+                    <span class="config-label">⏱️ Czas testów:</span>
+                    <span class="config-value">${config.TCP_DURATION || '5'}s</span>
+                </div>
+                <div class="config-item">
+                    <span class="config-label">🏷️ Etykieta:</span>
+                    <span class="config-value">${config.DEFAULT_LABEL || 'AutoTest'}</span>
+                </div>
+                <div class="config-item">
+                    <span class="config-label">🔍 MTR:</span>
+                    <span class="config-value config-bool ${config.ENABLE_MTR === 'true' ? 'enabled' : 'disabled'}">${config.ENABLE_MTR || 'false'}</span>
+                </div>
+                <div class="config-item">
+                    <span class="config-label">🌐 Speedtest:</span>
+                    <span class="config-value config-bool ${config.ENABLE_SPEEDTEST === 'true' ? 'enabled' : 'disabled'}">${config.ENABLE_SPEEDTEST || 'true'}</span>
+                </div>
+                <div class="config-item">
+                    <span class="config-label">📊 HTML:</span>
+                    <span class="config-value config-bool ${config.GENERATE_HTML === 'true' ? 'enabled' : 'disabled'}">${config.GENERATE_HTML || 'true'}</span>
+                </div>
+            `;
+            
+            document.getElementById('currentConfig').innerHTML = configHtml;
+        }
+
+        // Funkcje kontroli z zabezpieczeniami
+        function runAutoConfig() {
+            if (confirm('🔍 Uruchomić automatyczną konfigurację sieci?\n\nTo wykryje wszystkie parametry sieci i utworzy plik konfiguracyjny.')) {
+                showNotification('Uruchamianie automatycznej konfiguracji...', 'info');
+                executeRealScript('bash auto_config.sh --non-interactive');
+            }
+        }
+
+        function runQuickTest() {
+            if (confirm('⚡ Uruchomić szybki test lokalny?\n\nTest potrwa około 30 sekund i sprawdzi wydajność sieci lokalnej.')) {
+                showNotification('Uruchamianie szybkiego testu...', 'info');
+                executeRealScript('./quick_test.sh');
+            }
+        }
+
+        function runLauncher() {
+            if (confirm('🚀 Uruchomić launcher testów?\n\nTo otworzy menu wyboru testów w terminalu.')) {
+                showNotification('Uruchamianie launcher...', 'info');
+                executeRealScript('./start_test.sh');
+            }
+        }
+
+        function cleanupFiles() {
+            if (confirm('🗑️ Czy na pewno chcesz wyczyścić stare pliki?\n\nTo usunie pliki starsze niż 7 dni z katalogów results/ i reports/.')) {
+                if (confirm('⚠️ UWAGA: Ta operacja jest nieodwracalna!\n\nKontynuować czyszczenie plików?')) {
+                    showNotification('Czyszczenie plików...', 'warning');
+                    // WYKONANIE RZECZYWISTEGO CZYSZCZENIA
+                    executeRealScript('find ./results -name "*.csv" -mtime +7 -delete && find ./reports -name "*.html" -mtime +7 -delete && find ./temp -name "*.tmp" -mtime +1 -delete');
+                }
+            }
+        }
+
+        // FUNKCJA WYKONYWANIA RZECZYWISTYCH SKRYPTÓW
+        function executeRealScript(scriptCommand) {
+            console.log('Executing script:', scriptCommand);
+            
+            // Pokazuj loader z rzeczywistym czasem
+            let estimatedDuration = 30; // domyślnie 30 sekund
+            if (scriptCommand.includes('auto_config')) {
+                estimatedDuration = 15;
+            } else if (scriptCommand.includes('quick_test')) {
+                estimatedDuration = 30;
+            } else if (scriptCommand.includes('start_test')) {
+                estimatedDuration = 10;
+            }
+            
+            showLoader('real-script', 'Wykonywanie skryptu', estimatedDuration);
+            
+            // Wykonaj rzeczywisty skrypt przez fetch API
+            fetch('/execute_script', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ 
+                    command: scriptCommand,
+                    type: 'script'
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showNotification('✅ Skrypt wykonany pomyślnie!', 'success');
+                    // Odśwież dane po wykonaniu skryptu
+                    setTimeout(() => {
+                        loadTestData();
+                        loadReports();
+                        loadCurrentConfig();
+                    }, 1000);
+                } else {
+                    showNotification('❌ Błąd wykonania skryptu: ' + data.error, 'error');
+                }
+                
+                hideLoader();
+            })
+            .catch(error => {
+                console.error('Script execution error:', error);
+                showNotification('❌ Błąd połączenia z serwerem: ' + error.message, 'error');
+                hideLoader();
+            });
+        }
+
+        // Funkcje loadera
+        function showLoader(testType, testName, estimatedDuration) {
+            document.getElementById('loaderOverlay').style.display = 'flex';
+            document.getElementById('loaderText').textContent = `Uruchamianie ${testName}...`;
+            document.getElementById('loaderSubtext').textContent = `Szacowany czas: ${estimatedDuration} sekund`;
+            
+            // Reset progress
+            currentStep = 0;
+            testProgress = 0;
+            updateProgress();
+            resetSteps();
+            
+            // Ustaw typ testu
+            currentTest = testType;
+            
+            // Zablokuj przyciski
+            toggleButtons(true);
+            
+            // Rozpocznij symulację testu
+            startTestSimulation();
+        }
+
+        function hideLoader() {
+            document.getElementById('loaderOverlay').style.display = 'none';
+            currentTest = null;
+            
+            // Odblokuj przyciski
+            toggleButtons(false);
+            
+            // Niszczenie wykresów po zakończeniu testu
+            destroyCharts();
+        }
+
+        function updateProgress() {
+            const progressBar = document.getElementById('progressBar');
+            progressBar.style.width = `${testProgress}%`;
+        }
+
+        function resetSteps() {
+            for (let i = 1; i <= 6; i++) {
+                const step = document.getElementById(`step${i}`);
+                const icon = step.querySelector('.loader-step-icon');
+                icon.className = 'loader-step-icon';
+                icon.textContent = i;
+            }
+        }
+
+        function completeStep(stepNumber) {
+            const step = document.getElementById(`step${stepNumber}`);
+            const icon = step.querySelector('.loader-step-icon');
+            icon.className = 'loader-step-icon completed';
+            icon.textContent = '✓';
+            
+            // Aktualizuj progress
+            testProgress = Math.min(100, (stepNumber / 6) * 100);
+            updateProgress();
+        }
+
+        function setActiveStep(stepNumber) {
+            const step = document.getElementById(`step${stepNumber}`);
+            const icon = step.querySelector('.loader-step-icon');
+            icon.className = 'loader-step-icon active';
+        }
+
+        function startTestSimulation() {
+            const steps = [
+                { step: 1, text: 'Sprawdzanie serwera iperf3...', duration: 2000 },
+                { step: 2, text: 'Test TCP Download...', duration: 5000 },
+                { step: 3, text: 'Test TCP Upload...', duration: 5000 },
+                { step: 4, text: 'Test UDP...', duration: 3000 },
+                { step: 5, text: 'Test Speedtest...', duration: 8000 },
+                { step: 6, text: 'Generowanie raportu...', duration: 2000 }
+            ];
+
+            let currentIndex = 0;
+            
+            function executeNextStep() {
+                if (currentIndex >= steps.length || currentTest === null) {
+                    if (currentTest !== null) {
+                        // Test zakończony
+                        setTimeout(() => {
+                            hideLoader();
+                            showNotification('✅ Test zakończony pomyślnie!', 'success');
+                            // Odśwież dane
+                            loadTestData();
+                            loadReports();
+                        }, 1000);
+                    }
+                    return;
+                }
+
+                const currentStepData = steps[currentIndex];
+                
+                // Ustaw aktywny krok
+                setActiveStep(currentStepData.step);
+                document.getElementById('loaderSubtext').textContent = currentStepData.text;
+                
+                // Symuluj wykonanie kroku
+                setTimeout(() => {
+                    if (currentTest !== null) {
+                        completeStep(currentStepData.step);
+                        currentIndex++;
+                        executeNextStep();
+                    }
+                }, currentStepData.duration);
+            }
+            
+            executeNextStep();
+        }
+
+        function cancelTest() {
+            if (confirm('❌ Czy na pewno chcesz anulować test?\n\nWszystkie postępy zostaną utracone.')) {
+                currentTest = null;
+                hideLoader();
+                showNotification('❌ Test anulowany przez użytkownika', 'warning');
+            }
+        }
+
+        function simulateAutoConfig() {
+            showLoader('auto', 'Automatyczna konfiguracja', 15);
+            
+            // Symuluj kroki auto-config
+            setTimeout(() => {
+                document.getElementById('loaderText').textContent = 'Wykrywanie interfejsu Wi-Fi...';
+                document.getElementById('loaderSubtext').textContent = 'Skanowanie dostępnych interfejsów sieciowych';
+            }, 1000);
+            
+            setTimeout(() => {
+                document.getElementById('loaderText').textContent = 'Wykrywanie bramy sieciowej...';
+                document.getElementById('loaderSubtext').textContent = 'Analiza routingu sieciowego';
+            }, 3000);
+            
+            setTimeout(() => {
+                document.getElementById('loaderText').textContent = 'Sprawdzanie serwerów iperf3...';
+                document.getElementById('loaderSubtext').textContent = 'Testowanie dostępności serwerów testowych';
+            }, 6000);
+            
+            setTimeout(() => {
+                document.getElementById('loaderText').textContent = 'Tworzenie konfiguracji...';
+                document.getElementById('loaderSubtext').textContent = 'Zapisywanie pliku config.conf';
+            }, 9000);
+            
+            setTimeout(() => {
+                hideLoader();
+                showNotification('✅ Konfiguracja utworzona pomyślnie!', 'success');
+            }, 12000);
+        }
+
+        function simulateCleanup() {
+            showLoader('cleanup', 'Czyszczenie plików', 5);
+            
+            setTimeout(() => {
+                document.getElementById('loaderText').textContent = 'Skanowanie starych plików...';
+                document.getElementById('loaderSubtext').textContent = 'Wyszukiwanie plików starszych niż 7 dni';
+            }, 1000);
+            
+            setTimeout(() => {
+                document.getElementById('loaderText').textContent = 'Usuwanie plików...';
+                document.getElementById('loaderSubtext').textContent = 'Czyszczenie katalogów results/ i reports/';
+            }, 2000);
+            
+            setTimeout(() => {
+                hideLoader();
+                showNotification('✅ Czyszczenie zakończone!', 'success');
+                loadReports(); // Odśwież listę raportów
+            }, 4000);
+        }
+
+        function startTest(type, name, duration) {
+            showLoader(type, name, duration);
+        }
+
+        function openReport(filename) {
+            window.open(`./reports/${filename}`, '_blank');
+        }
+
+        function downloadReport(filename) {
+            const link = document.createElement('a');
+            link.href = `./reports/${filename}`;
+            link.download = filename;
+            link.click();
+        }
+
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: ${type === 'error' ? '#F44336' : type === 'warning' ? '#FF9800' : '#4CAF50'};
+                color: white;
+                padding: 15px 20px;
+                border-radius: 10px;
+                box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+                z-index: 1000;
+                animation: slideIn 0.3s ease;
+            `;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+
+            setTimeout(() => {
+                notification.style.animation = 'slideOut 0.3s ease';
+                setTimeout(() => {
+                    document.body.removeChild(notification);
+                }, 300);
+            }, 3000);
+        }
+
+        // Zabezpieczenie przed odświeżeniem podczas testu
+        window.addEventListener('beforeunload', function(e) {
+            if (currentTest !== null) {
+                const message = '⚠️ Test jest w trakcie wykonywania!\n\nCzy na pewno chcesz opuścić stronę?';
+                e.returnValue = message;
+                return message;
+            }
+        });
+
+        // Niszczenie wykresów przy zamykaniu strony
+        window.addEventListener('beforeunload', function() {
+            destroyCharts();
+        });
+
+        // Blokada przycisków podczas testu
+        function toggleButtons(disabled) {
+            const buttons = document.querySelectorAll('.btn');
+            buttons.forEach(btn => {
+                btn.disabled = disabled;
+                if (disabled) {
+                    btn.style.opacity = '0.6';
+                    btn.style.cursor = 'not-allowed';
+                } else {
+                    btn.style.opacity = '1';
+                    btn.style.cursor = 'pointer';
+                }
+            });
+        }
+
+        // Odświeżanie danych co 30 sekund (tylko jeśli nie ma testu)
+        setInterval(() => {
+            if (currentTest === null) {
+                loadTestData();
+                loadReports();
+                loadCurrentConfig();
+            }
+        }, 30000);
+    </script>
+</body>
+</html>

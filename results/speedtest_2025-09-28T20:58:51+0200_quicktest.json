@@ -1,0 +1,34 @@
+{
+  "download": 0.0,
+  "upload": 341594931.49652827,
+  "ping": 38.435,
+  "server": {
+    "url": "http://speedtest.midiko.pl:8080/speedtest/upload.php",
+    "lat": "50.4359",
+    "lon": "18.8460",
+    "name": "Tarnowskie Góry",
+    "country": "Poland",
+    "cc": "PL",
+    "sponsor": "LiveNet Sp. z o.o.",
+    "id": "19194",
+    "host": "speedtest.midiko.pl:8080",
+    "d": 45.17163704103185,
+    "latency": 1800000.0
+  },
+  "timestamp": "2025-09-28T18:59:24.340492+00:00Z",
+  "bytes_sent": 151519232,
+  "bytes_received": 0,
+  "share": null,
+  "client": {
+    "ip": "194.31.252.174",
+    "lat": "50.0433",
+    "lon": "18.6828",
+    "isp": "Multi-Telekom",
+    "isprating": "3.7",
+    "rating": "0",
+    "ispdlavg": "0",
+    "ispulavg": "0",
+    "loggedin": "0",
+    "country": "PL"
+  }
+}
